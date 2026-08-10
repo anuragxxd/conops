@@ -4,6 +4,8 @@ on:
   push:
     branches: ["master"]
     tags: ["v*.*.*"]
+  pull_request:
+    branches: ["master"]
 
 permissions:
   contents: read
@@ -12,9 +14,24 @@ env:
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/conops
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+
   build:
     environment: master
     runs-on: ubuntu-latest
+    needs: lint
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
